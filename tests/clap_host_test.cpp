@@ -3,6 +3,7 @@
  * comes back and garbage is refused, the shared library is written, nothing is left in the temp folder. */
 #include "clap/entry.h"
 #include "clap/ext/gui.h"
+#include "clap/ext/latency.h"
 #include "clap/ext/params.h"
 #include "clap/ext/state.h"
 #include "clap/host.h"
@@ -849,6 +850,22 @@ static void test_gb002_slot_toggle_matrix()
       CHECK(r.pk <= played * 1.05f); }
 }
 
+/* GB-007 (proposal): the reported latency is the resampler's, per host rate (0 at the core's 44.1 kHz) */
+static void test_gb007_latency_reported()
+{
+    const struct { double rate; uint32_t frames; } c[] = {{44100, 0}, {48000, 70}, {88200, 128}, {96000, 139}, {192000, 279}};
+    for (auto x : c) {
+        const clap_plugin_t* p = factory->create_plugin(factory, &host, "quest.messy.ghoulbox");
+        CHECK(p && p->init(p) && p->activate(p, x.rate, 1, 4096));
+        auto* lat = (const clap_plugin_latency_t*)p->get_extension(p, CLAP_EXT_LATENCY);
+        CHECK(lat);
+        std::fprintf(stderr, "    %.0f Hz: latency %u frames\n", x.rate, lat->get(p));
+        CHECK(lat->get(p) == x.frames);
+        p->deactivate(p);
+        p->destroy(p);
+    }
+}
+
 static int coreTemps()
 {
     const char* x = std::getenv("XDG_RUNTIME_DIR");
@@ -906,6 +923,7 @@ int main()
         {"test_gb001_burst_then_release_silent", test_gb001_burst_then_release_silent},
         {"test_gb003_route_plays_all_slots", test_gb003_route_plays_all_slots},
         {"test_gb002_slot_toggle_matrix", test_gb002_slot_toggle_matrix},
+        {"test_gb007_latency_reported", test_gb007_latency_reported},
     };
     for (auto& x : t) {
         int f = fails;

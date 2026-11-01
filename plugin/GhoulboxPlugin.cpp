@@ -195,6 +195,7 @@ protected:
         std::lock_guard<PiMutex> g(coreMutex_);
         engine_->setHostRate(rate);
         clock_.reset();
+        setLatency(engine_->latency());               // GB-007 (proposal)
     }
 
     void run(const float**, float** out, uint32_t frames, const MidiEvent* midi, uint32_t nmidi) override

@@ -23,6 +23,7 @@
 #define DISTRHO_PLUGIN_WANT_STATE       1
 #define DISTRHO_PLUGIN_WANT_FULL_STATE  1
 #define DISTRHO_PLUGIN_WANT_TIMEPOS     1
+#define DISTRHO_PLUGIN_WANT_LATENCY     1   /* GB-007 (proposal): the resampler's delay; LV2 gains a port BEFORE the parameters */
 
 #define DISTRHO_PLUGIN_CLAP_FEATURES   "instrument", "synthesizer", "stereo"
 #define DISTRHO_PLUGIN_VST3_CATEGORIES "Instrument|Synth"

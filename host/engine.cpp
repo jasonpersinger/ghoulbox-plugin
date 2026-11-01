@@ -27,11 +27,13 @@ void Engine::setHostRate(double hostRate)
     if (rs_)
         speex_resampler_destroy(reinterpret_cast<SpeexResamplerState*>(rs_));
     rs_ = nullptr;
+    latency_ = 0;
     inPos_ = inLen_ = 0;
     ratio_ = (double)coreRate / host;
     if (host != coreRate) {
         int err = 0;
         rs_ = reinterpret_cast<SpeexResamplerState_*>(speex_resampler_init(2, coreRate, host, 7, &err));
+        latency_ = rs_ ? (uint32_t)speex_resampler_get_output_latency(reinterpret_cast<SpeexResamplerState*>(rs_)) : 0;
     }
 }
 
